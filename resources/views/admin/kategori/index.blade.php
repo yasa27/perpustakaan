@@ -10,7 +10,7 @@
         <input type="text" name="search" placeholder="Cari kategori..." value="{{ $search ?? '' }}" style="padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 4px; width: 200px;">
         <button type="submit" class="btn btn-secondary" style="white-space: nowrap;">🔍 Cari</button>
         @if($search)
-            <a href="/admin/kategori" class="btn btn-secondary" style="white-space: nowrap;">✕ Reset</a>
+            <a href="/admin/kategori" class="btn btn-secondary" style="white-space: nowrap;">✕ Atur Ulang</a>
         @endif
     </form>
 </div>

@@ -15,17 +15,18 @@ class BookController extends Controller
         $q = $request->input('q');
         $kategori_id = $request->input('kategori_id');
 
-        $bukus = Buku::when($q, function ($query, $q) {
-            $like = '%'.trim($q).'%';
-            $query->where('judul', 'like', $like)
-                ->orWhere('pengarang', 'like', $like)
-                ->orWhere('penerbit', 'like', $like)
-                ->orWhere('isbn', 'like', $like);
-        })
-        ->when($kategori_id, function ($query, $kategori_id) {
-            $query->where('kategori_id', $kategori_id);
-        })
-        ->get();
+        $bukus = Buku::approved() // only approved books appear publicly
+            ->when($q, function ($query, $q) {
+                $like = '%'.trim($q).'%';
+                $query->where('judul', 'like', $like)
+                    ->orWhere('pengarang', 'like', $like)
+                    ->orWhere('penerbit', 'like', $like)
+                    ->orWhere('isbn', 'like', $like);
+            })
+            ->when($kategori_id, function ($query, $kategori_id) {
+                $query->where('kategori_id', $kategori_id);
+            })
+            ->get();
         
         $kategoris = \App\Models\Kategori::all();
         
@@ -41,17 +42,18 @@ class BookController extends Controller
         $q = $request->input('q');
         $kategori_id = $request->input('kategori_id');
 
-        $bukus = Buku::when($q, function ($query, $q) {
-            $like = '%'.trim($q).'%';
-            $query->where('judul', 'like', $like)
-                ->orWhere('pengarang', 'like', $like)
-                ->orWhere('penerbit', 'like', $like)
-                ->orWhere('isbn', 'like', $like);
-        })
-        ->when($kategori_id, function ($query, $kategori_id) {
-            $query->where('kategori_id', $kategori_id);
-        })
-        ->get();
+        $bukus = Buku::approved() // hide pending books from all dashboards
+            ->when($q, function ($query, $q) {
+                $like = '%'.trim($q).'%';
+                $query->where('judul', 'like', $like)
+                    ->orWhere('pengarang', 'like', $like)
+                    ->orWhere('penerbit', 'like', $like)
+                    ->orWhere('isbn', 'like', $like);
+            })
+            ->when($kategori_id, function ($query, $kategori_id) {
+                $query->where('kategori_id', $kategori_id);
+            })
+            ->get();
 
         $pinjaman = auth()->user()->pinjaman()
             ->where('status', 'dipinjam')
@@ -85,29 +87,29 @@ class BookController extends Controller
             return back()->with('error', 'Buku tidak tersedia');
         }
 
-        // Cek apakah user sudah meminjam buku ini
+        // Cek apakah user sudah punya request / pinjaman aktif untuk buku ini
         $sudahPinjam = Pinjaman::where('user_id', auth()->id())
             ->where('buku_id', $buku_id)
-            ->where('status', 'dipinjam')
+            ->whereIn('status', ['dipinjam', 'pending'])
             ->exists();
 
         if ($sudahPinjam) {
-            return back()->with('error', 'Anda sudah meminjam buku ini');
+            return back()->with('error', 'Anda sudah memiliki peminjaman atau permintaan untuk buku ini');
         }
 
         $tanggalKembali = \Carbon\Carbon::createFromFormat('Y-m-d', $request->tanggal_kembali_target)->endOfDay();
         $durasi = (int) now()->diffInDays($tanggalKembali);
 
+        // buat record peminjaman sebagai pending, petugas/admin harus menyetujui
         Pinjaman::create([
             'user_id' => auth()->id(),
             'buku_id' => $buku_id,
-            'tanggal_pinjam' => now(),
+            'tanggal_pinjam' => now(), // waktu request
             'tanggal_kembali_target' => $tanggalKembali,
+            'status' => 'pending',
         ]);
 
-        $buku->decrement('jumlah_tersedia');
-
-        return redirect('/dashboard')->with('success', "Buku berhasil dipinjam! Batas waktu kembali: " . $tanggalKembali->format('d M Y') . " (" . $durasi . " hari).");
+        return redirect('/dashboard')->with('success', "Permintaan peminjaman telah diajukan, tunggu persetujuan petugas.");
     }
 
     public function kembalikan($pinjaman_id)
@@ -118,14 +120,16 @@ class BookController extends Controller
             return back()->with('error', 'Unauthorized');
         }
 
+        if ($pinjaman->status !== 'dipinjam') {
+            return back()->with('error', 'Peminjaman tidak dalam status aktif sehingga tidak dapat dikembalikan');
+        }
+
+        // Request return; petugas/admin harus menyetujui pengembalian
         $pinjaman->update([
-            'status' => 'dikembalikan',
-            'tanggal_kembali_aktual' => now(),
+            'status' => 'pending_kembali',
         ]);
 
-        $pinjaman->buku->increment('jumlah_tersedia');
-
-        return back()->with('success', 'Buku berhasil dikembalikan');
+        return back()->with('success', 'Permintaan pengembalian telah diajukan. Tunggu konfirmasi petugas.');
     }
 
     public function myPinjaman()

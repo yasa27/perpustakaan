@@ -20,6 +20,7 @@ class Buku extends Model
         'jumlah_tersedia',
         'cover_image',
         'kategori_id',
+        'status', // pending/approved
     ];
 
     public function kategori()
@@ -35,6 +36,14 @@ class Buku extends Model
     public function reviews()
     {
         return $this->hasMany(Review::class, 'buku_id');
+    }
+
+    /**
+     * Scope a query to only include approved books.
+     */
+    public function scopeApproved($query)
+    {
+        return $query->where('status', 'approved');
     }
 
     public function averageRating()

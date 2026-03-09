@@ -3,9 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title') - Admin Perpustakaan Digital</title>
+    @php
+        $role = auth()->user()?->role ?? 'admin';
+        $isPetugas = $role === 'petugas';
+    @endphp
+    <title>@yield('title') - {{ $isPetugas ? 'Petugas' : 'Admin' }} Perpustakaan Digital</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
+        /* theme colors: green for petugas, blue for admin */
+        :root {
+            --sidebar-gradient: {{ $isPetugas ? 'linear-gradient(180deg, #059669 0%, #047857 100%)' : 'linear-gradient(180deg, #667eea 0%, #764ba2 100%)' }};
+            --btn-primary-bg: {{ $isPetugas ? '#10b981' : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }};
+            --btn-primary-bg-hover: {{ $isPetugas ? '#059669' : 'linear-gradient(135deg, #5061c0 0%, #6a3a9a 100%)' }};
+            --card-bg: {{ $isPetugas ? '#ecfdf5' : '#ffffff' }};
+        }
         * {
             margin: 0;
             padding: 0;
@@ -16,7 +27,7 @@
         }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: #f8fafc;
+            background: {{ $isPetugas ? '#f0fdf4' : '#f8fafc' }};
             color: #334155;
         }
         .admin-container {
@@ -25,7 +36,7 @@
             min-height: 100vh;
         }
         .sidebar {
-            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            background: var(--sidebar-gradient);
             color: white;
             padding: 20px 0;
             position: fixed;
@@ -152,12 +163,13 @@
             font-size: 14px;
         }
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--btn-primary-bg);
             color: white;
             border: none;
         }
         .btn-primary:hover {
             transform: translateY(-2px);
+            background: var(--btn-primary-bg-hover);
             box-shadow: 0 8px 16px rgba(102, 126, 234, 0.35);
         }
         .btn-primary:active {
@@ -204,7 +216,7 @@
             border-color: #ef4444;
         }
         .card {
-            background: white;
+            background: var(--card-bg, white);
             border-radius: 12px;
             padding: 24px;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -348,45 +360,59 @@
     <div class="admin-container">
         <div class="sidebar">
             <div class="sidebar-header">
-                <h2>⚙️ Admin Panel</h2>
+                <h2>⚙️ {{ $isPetugas ? 'Panel Petugas' : 'Admin Panel' }}</h2>
                 <p>Perpustakaan Digital</p>
             </div>
             
             <div class="sidebar-nav">
                 <a href="/admin/dashboard" class="@if(request()->is('admin/dashboard')) active @endif">
-                    📊 Dashboard
-                </a>
-                <a href="/admin/buku" class="@if(request()->is('admin/buku*')) active @endif">
-                    📚 Kelola Buku
-                </a>
-                <a href="/admin/kategori" class="@if(request()->is('admin/kategori*')) active @endif">
-                    🏷️ Kelola Kategori
+                    📊 Dasbor
                 </a>
                 <a href="/admin/pinjaman" class="@if(request()->is('admin/pinjaman*')) active @endif">
                     📖 Kelola Peminjaman
                 </a>
-                <a href="/admin/user" class="@if(request()->is('admin/user*')) active @endif">
-                    👥 Kelola User
+                <a href="/admin/review" class="@if(request()->is('admin/review*')) active @endif">
+                    📝 Kelola Ulasan
                 </a>
-                @php
-                    $adminCount = \App\Models\User::where('role', 'admin')->count();
-                @endphp
-                @if($adminCount === 0 || auth()->user()->id === \App\Models\User::where('role', 'admin')->first()?->id)
-                    <a href="/admin/admin" class="@if(request()->is('admin/admin*')) active @endif">
-                        🔑 Akun Admin
+                
+                @if(in_array(auth()->user()->role, ['admin', 'petugas']))
+                    <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.1); margin: 16px 0;">
+                    <a href="/admin/buku" class="@if(request()->is('admin/buku*')) active @endif">
+                        📚 Kelola Buku
+                    </a>
+                    <a href="/admin/kategori" class="@if(request()->is('admin/kategori*')) active @endif">
+                        🏷️ Kelola Kategori
+                    </a>
+                    <a href="{{ route('report.index') }}" class="@if(request()->is('admin/laporan')) active @endif">
+                        📊 Laporan
                     </a>
                 @endif
-                <a href="{{ route('report.index') }}" class="@if(request()->is('admin/laporan')) active @endif">
-                    📊 Laporan
-                </a>
+
+                @if(auth()->user()->role === 'admin')
+                    <a href="/admin/user" class="@if(request()->is('admin/user*')) active @endif">
+                        👥 Kelola User
+                    </a>
+                    <a href="/admin/petugas" class="@if(request()->is('admin/petugas*')) active @endif">
+                        🧑‍💼 Kelola Petugas
+                    </a>
+                    @php
+                        $adminCount = \App\Models\User::where('role', 'admin')->count();
+                    @endphp
+                    @if($adminCount === 0 || auth()->user()->id === \App\Models\User::where('role', 'admin')->first()?->id)
+                        <a href="/admin/admin" class="@if(request()->is('admin/admin*')) active @endif">
+                            🔑 Akun Admin
+                        </a>
+                    @endif
+                @endif
+                
                 <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.1); margin: 24px 0;">
                 <a href="/admin/dashboard">
-                    ← Ke Admin Dashboard
+                    ← Kembali ke {{ auth()->user()->role === 'admin' ? 'Dasbor Admin' : 'Dasbor Petugas' }}
                 </a>
                 <form action="/logout" method="POST" style="padding: 0;">
                     @csrf
                     <button type="submit" style="width: 100%; padding: 12px 16px; text-align: left;">
-                        🚪 Logout
+                        🚪 Keluar
                     </button>
                 </form>
             </div>

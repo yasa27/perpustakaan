@@ -26,6 +26,14 @@ class DatabaseSeeder extends Seeder
             'role' => 'user',
         ]);
 
+        // Create sample petugas
+        User::create([
+            'name' => 'Petugas Test',
+            'email' => 'petugas@test.com',
+            'password' => Hash::make('petugas123'),
+            'role' => 'petugas',
+        ]);
+
         $this->call(BukuSeeder::class);
     }
 }

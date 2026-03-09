@@ -4,9 +4,6 @@
 
 @section('content')
 <div class="card">
-    <div style="display:flex; justify-content: flex-end; margin-bottom: 12px;">
-        <a href="/admin/user/create" class="btn btn-primary">➕ Tambah User</a>
-    </div>
     <table class="table">
         <thead>
             <tr>

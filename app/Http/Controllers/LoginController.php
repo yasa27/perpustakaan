@@ -23,12 +23,12 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            
-            // Redirect ke admin dashboard jika role admin, user dashboard jika user
-            if (auth()->user()->role === 'admin') {
+
+            // Redirect: admin & petugas => admin area; user => user dashboard
+            if (auth()->user()->role === 'admin' || auth()->user()->role === 'petugas') {
                 return redirect('/admin/dashboard');
             }
-            
+
             return redirect('/dashboard');
         }
 

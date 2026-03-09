@@ -27,12 +27,41 @@
                     <td>
                         @if($pinjaman->status === 'dipinjam')
                             <span class="badge badge-warning">⏳ Dipinjam</span>
+                        @elseif($pinjaman->status === 'pending')
+                            <span class="badge badge-info">⏳ Menunggu Persetujuan</span>
+                        @elseif($pinjaman->status === 'pending_kembali')
+                            <span class="badge badge-info">⏳ Permintaan Pengembalian</span>
+                        @elseif($pinjaman->status === 'ditolak')
+                            <span class="badge badge-danger">✗ Ditolak</span>
                         @else
                             <span class="badge badge-success">✓ Dikembalikan</span>
                         @endif
                     </td>
                     <td>
                         <a href="/admin/pinjaman/{{ $pinjaman->id }}" class="btn btn-secondary btn-sm">👁️ Detail</a>
+
+                        @if($pinjaman->status === 'pending')
+                            <form action="/admin/pinjaman/{{ $pinjaman->id }}/approve" method="POST" style="display: inline; margin-left:6px;">
+                                @csrf
+                                <button type="submit" class="btn btn-primary btn-sm">✓ Setujui</button>
+                            </form>
+                            <form action="/admin/pinjaman/{{ $pinjaman->id }}/reject" method="POST" style="display: inline; margin-left:6px;">
+                                @csrf
+                                <button type="submit" class="btn btn-danger btn-sm">✗ Tolak</button>
+                            </form>
+                        @endif
+
+                        @if($pinjaman->status === 'pending_kembali')
+                            <form action="/admin/pinjaman/{{ $pinjaman->id }}/approve" method="POST" style="display: inline; margin-left:6px;">
+                                @csrf
+                                <button type="submit" class="btn btn-primary btn-sm">✓ Konfirmasi</button>
+                            </form>
+                            <form action="/admin/pinjaman/{{ $pinjaman->id }}/reject" method="POST" style="display: inline; margin-left:6px;">
+                                @csrf
+                                <button type="submit" class="btn btn-danger btn-sm">✗ Tolak</button>
+                            </form>
+                        @endif
+
                         @if($pinjaman->status === 'dipinjam')
                             <form action="/admin/pinjaman/{{ $pinjaman->id }}/kembalikan" method="POST" style="display: inline; margin-left:6px;">
                                 @csrf

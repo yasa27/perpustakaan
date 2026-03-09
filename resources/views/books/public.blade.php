@@ -115,7 +115,7 @@
                        class="w-full md:w-1/2 px-4 py-2 border rounded hover:bg-white-100" />
             <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Cari</button>
             @if((isset($q) && $q) || request('q'))
-                <a href="/" class="ml-2 px-4 py-2 rounded border text-gray-700">Reset</a>
+                <a href="/" class="ml-2 px-4 py-2 rounded border text-gray-700">Atur Ulang</a>
             @endif
         </div>
         

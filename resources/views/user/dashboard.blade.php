@@ -620,7 +620,7 @@
                         <a href="{{ route('profile.edit') }}">⚙️ Edit Profil</a>
                         <form method="POST" action="/logout">
                             @csrf
-                            <button type="submit" class="dropdown-logout">🚪 Logout</button>
+                            <button type="submit" class="dropdown-logout">🚪 Keluar</button>
                         </form>
                     </div>
                 </div>
@@ -654,7 +654,7 @@
                 <input type="text" name="q" value="{{ $q ?? request('q') }}" placeholder="🔍 Cari judul, pengarang, penerbit..." />
                 <button type="submit">Cari</button>
                 @if((isset($q) && $q) || request('q'))
-                    <a href="{{ route('dashboard') }}">Reset</a>
+                    <a href="{{ route('dashboard') }}">Atur Ulang</a>
                 @endif
                 
                 <select name="kategori_id" onchange="document.getElementById('filterForm').submit()">

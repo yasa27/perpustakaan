@@ -18,6 +18,7 @@ class AdminController extends Controller
         $totalPinjaman = Pinjaman::count();
         $pinjamanAktif = Pinjaman::where('status', 'dipinjam')->count();
         $totalReview = Review::count();
+        $totalPending = Buku::where('status', 'pending')->count();
         $totalAdmin = User::where('role', 'admin')->count();
 
         return view('admin.dashboard', compact(
@@ -26,6 +27,7 @@ class AdminController extends Controller
             'totalPinjaman',
             'pinjamanAktif',
             'totalReview',
+            'totalPending',
             'totalAdmin'
         ));
     }
@@ -41,6 +43,7 @@ class AdminController extends Controller
                     ->orWhere('pengarang', 'like', "%{$search}%")
                     ->orWhere('isbn', 'like', "%{$search}%");
             })
+            ->orderBy('status', 'asc') // show pending books first
             ->paginate(10);
         
         return view('admin.buku.index', compact('bukus', 'search'));
@@ -67,6 +70,10 @@ class AdminController extends Controller
         ]);
 
         $validated['jumlah_tersedia'] = $validated['jumlah_total'];
+        // if the current user is petugas, mark book as pending approval
+        if(auth()->user()->role === 'petugas') {
+            $validated['status'] = 'pending';
+        }
 
         // Handle file upload
         if ($request->hasFile('cover_image')) {
@@ -78,7 +85,15 @@ class AdminController extends Controller
 
         Buku::create($validated);
 
-        return redirect()->route('admin.buku.index')->with('success', 'Buku berhasil ditambahkan!');
+        $message = auth()->user()->role === 'petugas'
+            ? 'Buku berhasil diajukan, menunggu persetujuan admin.'
+            : 'Buku berhasil ditambahkan!';
+
+        if(auth()->user()->role === 'admin') {
+            return redirect()->route('admin.buku.index')->with('success', $message);
+        }
+        // petugas get sent back to their dashboard with notice
+        return redirect()->route('admin.dashboard')->with('success', $message);
     }
 
     public function bukuEdit($id)
@@ -144,6 +159,19 @@ class AdminController extends Controller
         return back()->with('success', 'Buku berhasil dihapus!');
     }
 
+    /**
+     * Approve a pending book (admin only).
+     */
+    public function bukuApprove($id)
+    {
+        $buku = Buku::findOrFail($id);
+        if ($buku->status === 'approved') {
+            return back();
+        }
+        $buku->update(['status' => 'approved']);
+        return back()->with('success', 'Buku telah disetujui dan sekarang tampil di publik.');
+    }
+
     // ===== MANAGE PEMINJAMAN =====
     public function pinjamanIndex()
     {
@@ -157,12 +185,54 @@ class AdminController extends Controller
         return view('admin.pinjaman.detail', compact('pinjaman'));
     }
 
+    public function pinjamanApprove($id)
+    {
+        $pinjaman = Pinjaman::findOrFail($id);
+
+        if ($pinjaman->status === 'pending') {
+            if ($pinjaman->buku->jumlah_tersedia <= 0) {
+                return back()->with('error', 'Buku tidak tersedia untuk dipinjam saat ini');
+            }
+
+            $pinjaman->update(['status' => 'dipinjam']);
+            $pinjaman->buku->decrement('jumlah_tersedia');
+
+            return back()->with('success', 'Permintaan peminjaman disetujui. Buku telah dipinjam.');
+        }
+
+        if ($pinjaman->status === 'pending_kembali') {
+            $pinjaman->update([
+                'status' => 'dikembalikan',
+                'tanggal_kembali_aktual' => now(),
+            ]);
+
+            $pinjaman->buku->increment('jumlah_tersedia');
+
+            return back()->with('success', 'Pengembalian disetujui. Buku telah dikembalikan.');
+        }
+
+        return back()->with('error', 'Status peminjaman tidak dapat disetujui.');
+    }
+
+    public function pinjamanReject($id)
+    {
+        $pinjaman = Pinjaman::findOrFail($id);
+
+        if (!in_array($pinjaman->status, ['pending', 'pending_kembali'])) {
+            return back()->with('error', 'Tidak ada permintaan yang bisa ditolak.');
+        }
+
+        $pinjaman->update(['status' => 'ditolak']);
+
+        return back()->with('success', 'Permintaan peminjaman/pengembalian ditolak.');
+    }
+
     public function pinjamanKembalikan($id)
     {
         $pinjaman = Pinjaman::findOrFail($id);
 
-        if ($pinjaman->status === 'dikembalikan') {
-            return back()->with('error', 'Peminjaman sudah dikembalikan');
+        if ($pinjaman->status !== 'dipinjam') {
+            return back()->with('error', 'Hanya peminjaman yang masih aktif dapat ditandai dikembalikan.');
         }
 
         $pinjaman->update([
@@ -174,6 +244,24 @@ class AdminController extends Controller
         $pinjaman->buku->increment('jumlah_tersedia');
 
         return back()->with('success', 'Peminjaman berhasil ditandai sudah dikembalikan');
+    }
+
+    // ===== MANAGE ULASAN =====
+    public function reviewIndex(Request $request)
+    {
+        $search = $request->query('search');
+        $reviews = Review::with(['user', 'buku'])
+            ->when($search, function($query) use ($search) {
+                return $query->whereHas('user', function($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%");
+                })->orWhereHas('buku', function($q) use ($search) {
+                    $q->where('judul', 'like', "%{$search}%");
+                });
+            })
+            ->orderByDesc('created_at')
+            ->paginate(15);
+
+        return view('admin.review.index', compact('reviews', 'search'));
     }
 
     // ===== MANAGE USERS =====
@@ -190,6 +278,42 @@ class AdminController extends Controller
         $reviews = $user->reviews()->with('buku')->paginate(10);
 
         return view('admin.user.detail', compact('user', 'pinjamans', 'reviews'));
+    }
+
+    // ===== MANAGE PETUGAS =====
+    public function petugasIndex()
+    {
+        $petugas = User::where('role', 'petugas')->paginate(15);
+        return view('admin.petugas.index', compact('petugas'));
+    }
+
+    public function petugasCreate()
+    {
+        return view('admin.petugas.create');
+    }
+
+    public function petugasStore(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        $validated['password'] = bcrypt($validated['password']);
+        $validated['role'] = 'petugas';
+
+        User::create($validated);
+
+        return redirect()->route('admin.petugas.index')->with('success', 'Petugas berhasil ditambahkan!');
+    }
+
+    public function petugasDestroy($id)
+    {
+        $petugas = User::where('role', 'petugas')->findOrFail($id);
+        $petugas->delete();
+
+        return back()->with('success', 'Petugas berhasil dihapus!');
     }
 
     public function userCreate()

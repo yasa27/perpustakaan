@@ -209,6 +209,10 @@
         </div>
     </div>
 
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 16px;">
+        <button onclick="window.print()" style="padding: 10px 16px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer;">🖨️ Cetak Laporan</button>
+    </div>
+
     <!-- Charts -->
     <div class="grid-2">
         <!-- Peminjaman per Bulan -->
@@ -284,6 +288,88 @@
             @endforeach
         </div>
     @endif
+
+    <!-- Data untuk Cetak -->
+    <div class="grid-2" style="gap: 24px; margin-top: 32px;">
+        <!-- Data Buku -->
+        <div class="month-stats" style="grid-column: span 2;">
+            <div class="month-stats-title">📚 Data Buku (Cetak)</div>
+            <div style="max-height: 300px; overflow: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                    <thead>
+                        <tr style="background: #f1f5f9;">
+                            <th style="padding: 10px; border: 1px solid #e5e7eb; text-align: left;">Judul</th>
+                            <th style="padding: 10px; border: 1px solid #e5e7eb; text-align: left;">Pengarang</th>
+                            <th style="padding: 10px; border: 1px solid #e5e7eb; text-align: left;">Tersedia</th>
+                            <th style="padding: 10px; border: 1px solid #e5e7eb; text-align: left;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($booksForPrint as $book)
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $book->judul }}</td>
+                                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $book->pengarang }}</td>
+                                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $book->jumlah_tersedia }}</td>
+                                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $book->jumlah_total }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Data Peminjaman -->
+        <div class="month-stats" style="grid-column: span 2;">
+            <div class="month-stats-title">🧾 Data Peminjaman (Cetak)</div>
+            <div style="max-height: 300px; overflow: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                    <thead>
+                        <tr style="background: #f1f5f9;">
+                            <th style="padding: 10px; border: 1px solid #e5e7eb; text-align: left;">Tanggal</th>
+                            <th style="padding: 10px; border: 1px solid #e5e7eb; text-align: left;">User</th>
+                            <th style="padding: 10px; border: 1px solid #e5e7eb; text-align: left;">Buku</th>
+                            <th style="padding: 10px; border: 1px solid #e5e7eb; text-align: left;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($loansForPrint as $loan)
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $loan->tanggal_pinjam->format('d M Y') }}</td>
+                                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $loan->user->name }}</td>
+                                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $loan->buku->judul }}</td>
+                                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ ucfirst($loan->status) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Data User -->
+        <div class="month-stats" style="grid-column: span 2;">
+            <div class="month-stats-title">👥 Data User (Cetak)</div>
+            <div style="max-height: 300px; overflow: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                    <thead>
+                        <tr style="background: #f1f5f9;">
+                            <th style="padding: 10px; border: 1px solid #e5e7eb; text-align: left;">Nama</th>
+                            <th style="padding: 10px; border: 1px solid #e5e7eb; text-align: left;">Email</th>
+                            <th style="padding: 10px; border: 1px solid #e5e7eb; text-align: left;">Tanggal Daftar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($usersForPrint as $user)
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $user->name }}</td>
+                                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $user->email }}</td>
+                                <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $user->created_at->format('d M Y') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
 </div>
 

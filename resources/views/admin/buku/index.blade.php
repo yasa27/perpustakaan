@@ -10,7 +10,7 @@
         <input type="text" name="search" placeholder="Cari buku..." value="{{ $search ?? '' }}" style="padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 4px; width: 200px;">
         <button type="submit" class="btn btn-secondary" style="white-space: nowrap;">🔍 Cari</button>
         @if($search)
-            <a href="/admin/buku" class="btn btn-secondary" style="white-space: nowrap;">✕ Reset</a>
+            <a href="/admin/buku" class="btn btn-secondary" style="white-space: nowrap;">✕ Atur Ulang</a>
         @endif
     </form>
 </div>
@@ -60,7 +60,20 @@
                         </span>
                     </td>
                     <td>
+                        @if($buku->status === 'pending')
+                            <span class="badge badge-warning">Menunggu</span>
+                        @else
+                            <span class="badge badge-success">Disetujui</span>
+                        @endif
+                    </td>
+                    <td>
                         <div class="action-buttons">
+                            @if($buku->status === 'pending' && auth()->user()->role === 'admin')
+                                <form method="POST" action="{{ route('admin.buku.approve', $buku->id) }}" style="display:inline;">
+                                    @csrf
+                                    <button class="btn btn-primary btn-sm">✔️ Setujui</button>
+                                </form>
+                            @endif
                             <a href="/admin/buku/{{ $buku->id }}/edit" class="btn btn-secondary btn-sm">✏️ Edit</a>
                             <form action="/admin/buku/{{ $buku->id }}" method="POST" style="display: inline;" onsubmit="return confirm('Yakin ingin menghapus?');">
                                 @csrf

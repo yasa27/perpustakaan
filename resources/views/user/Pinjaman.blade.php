@@ -82,13 +82,25 @@
             font-weight: 600;
             white-space: nowrap;
         }
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
         .status-dipinjam {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .status-pending_kembali {
             background: #fef3c7;
             color: #92400e;
         }
         .status-dikembalikan {
             background: #d1fae5;
             color: #065f46;
+        }
+        .status-ditolak {
+            background: #fee2e2;
+            color: #991b1b;
         }
         .loan-body {
             padding: 20px;
@@ -334,8 +346,11 @@
         <!-- Filter Tabs -->
         <div class="filter-tabs">
             <button class="filter-tab active" onclick="filterLoans('all')">Semua</button>
+            <button class="filter-tab" onclick="filterLoans('pending')">Menunggu Persetujuan</button>
             <button class="filter-tab" onclick="filterLoans('dipinjam')">Sedang Dipinjam</button>
+            <button class="filter-tab" onclick="filterLoans('pending_kembali')">Menunggu Pengembalian</button>
             <button class="filter-tab" onclick="filterLoans('dikembalikan')">Sudah Dikembalikan</button>
+            <button class="filter-tab" onclick="filterLoans('ditolak')">Ditolak</button>
         </div>
 
         <!-- Loans List -->
@@ -345,8 +360,14 @@
                     <div class="loan-header">
                         <h3>{{ $loan->buku->judul }}</h3>
                         <span class="status-badge status-{{ $loan->status }}">
-                            @if ($loan->status === 'dipinjam')
+                            @if ($loan->status === 'pending')
+                                ⏳ Menunggu Persetujuan
+                            @elseif ($loan->status === 'dipinjam')
                                 ⏳ Sedang Dipinjam
+                            @elseif ($loan->status === 'pending_kembali')
+                                ⏳ Menunggu Konfirmasi Pengembalian
+                            @elseif ($loan->status === 'ditolak')
+                                ✗ Permintaan Ditolak
                             @else
                                 ✓ Dikembalikan
                             @endif
@@ -394,7 +415,19 @@
                         </div>
 
                         <!-- Actions -->
-                        @if ($loan->status === 'dipinjam')
+                        @if ($loan->status === 'pending')
+                            <div class="loan-actions">
+                                <p style="color: #6b7280; margin: 0;">⏳ Permintaan peminjaman sedang menunggu persetujuan petugas.</p>
+                            </div>
+                        @elseif ($loan->status === 'pending_kembali')
+                            <div class="loan-actions">
+                                <p style="color: #6b7280; margin: 0;">⏳ Permintaan pengembalian sedang menunggu konfirmasi petugas.</p>
+                            </div>
+                        @elseif ($loan->status === 'ditolak')
+                            <div class="loan-actions">
+                                <p style="color: #991b1b; margin: 0;">✗ Permintaan ditolak oleh petugas.</p>
+                            </div>
+                        @elseif ($loan->status === 'dipinjam')
                             <div class="loan-actions">
                                 <button class="btn btn-primary" onclick="openReturnModal({{ $loan->id }}, '{{ $loan->buku->judul }}')">
                                     ✓ Kembalikan Buku

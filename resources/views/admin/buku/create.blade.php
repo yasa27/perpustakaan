@@ -4,6 +4,11 @@
 
 @section('content')
 <div class="card" style="max-width: 550px;">
+    <p style="color:#475569; margin-bottom: 16px;">
+        @if(auth()->user()->role === 'petugas')
+            <strong>Catatan:</strong> Buku yang Anda tambahkan akan dikirim untuk disetujui admin terlebih dahulu.
+        @endif
+    </p>
     <form action="/admin/buku" method="POST" enctype="multipart/form-data">
         @csrf
         

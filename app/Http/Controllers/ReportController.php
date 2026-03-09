@@ -78,6 +78,11 @@ class ReportController extends Controller
         $totalLoans = Pinjaman::count();
         $availableBooks = Buku::where('jumlah_tersedia', '>', 0)->count();
 
+        // Data tabel untuk cetak
+        $booksForPrint = Buku::orderBy('judul')->get();
+        $usersForPrint = User::where('role', 'user')->orderBy('name')->get();
+        $loansForPrint = Pinjaman::with(['user', 'buku'])->orderByDesc('tanggal_pinjam')->get();
+
         return view('reports.index', compact(
             'monthlyLoans',
             'monthlyUsers',
@@ -90,7 +95,10 @@ class ReportController extends Controller
             'totalBooks',
             'totalUsers',
             'totalLoans',
-            'availableBooks'
+            'availableBooks',
+            'booksForPrint',
+            'usersForPrint',
+            'loansForPrint'
         ));
     }
 }

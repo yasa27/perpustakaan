@@ -28,6 +28,32 @@
                     <button type="submit" class="btn btn-primary" style="margin-top:8px;">✓ Tandai Dikembalikan</button>
                 </form>
             </div>
+        @elseif($pinjaman->status === 'pending')
+            <span class="badge badge-info" style="font-size: 13px;">⏳ Menunggu Persetujuan</span>
+            <div style="margin-top:10px; display:flex; gap:8px;">
+                <form action="/admin/pinjaman/{{ $pinjaman->id }}/approve" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-primary">✓ Setujui</button>
+                </form>
+                <form action="/admin/pinjaman/{{ $pinjaman->id }}/reject" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-danger">✗ Tolak</button>
+                </form>
+            </div>
+        @elseif($pinjaman->status === 'pending_kembali')
+            <span class="badge badge-info" style="font-size: 13px;">⏳ Permintaan Pengembalian</span>
+            <div style="margin-top:10px; display:flex; gap:8px;">
+                <form action="/admin/pinjaman/{{ $pinjaman->id }}/approve" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-primary">✓ Konfirmasi</button>
+                </form>
+                <form action="/admin/pinjaman/{{ $pinjaman->id }}/reject" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-danger">✗ Tolak</button>
+                </form>
+            </div>
+        @elseif($pinjaman->status === 'ditolak')
+            <span class="badge badge-danger" style="font-size: 13px;">✗ Ditolak</span>
         @else
             <span class="badge badge-success" style="font-size: 13px;">✓ Dikembalikan</span>
         @endif
