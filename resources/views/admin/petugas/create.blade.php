@@ -10,12 +10,12 @@
         @csrf
         <div class="form-group">
             <label for="name">Nama</label>
-            <input type="text" name="name" id="name" value="{            php artisan migrate{ old('name') }}" required>
+            <input type="text" name="name" id="name" required>
             @error('name')<span class="error-text">{{ $message }}</span>@enderror
         </div>
         <div class="form-group">
             <label for="email">Email</label>
-            <input type="email" name="email" id="email" value="{{ old('email') }}" required>
+            <input type="email" name="email" id="email"  required>
             @error('email')<span class="error-text">{{ $message }}</span>@enderror
         </div>
         <div class="form-group">

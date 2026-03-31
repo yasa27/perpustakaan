@@ -79,8 +79,8 @@ class ReportController extends Controller
         $availableBooks = Buku::where('jumlah_tersedia', '>', 0)->count();
 
         // Data tabel untuk cetak
-        $booksForPrint = Buku::orderBy('judul')->get();
-        $usersForPrint = User::where('role', 'user')->orderBy('name')->get();
+        $booksForPrint = Buku::with('kategori')->orderBy('judul')->get();
+        $usersForPrint = User::where('role', 'user')->withCount('pinjaman')->with('pinjaman')->orderBy('name')->get();
         $loansForPrint = Pinjaman::with(['user', 'buku'])->orderByDesc('tanggal_pinjam')->get();
 
         return view('reports.index', compact(

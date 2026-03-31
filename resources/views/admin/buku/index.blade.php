@@ -59,13 +59,7 @@
                             {{ $buku->jumlah_tersedia }}
                         </span>
                     </td>
-                    <td>
-                        @if($buku->status === 'pending')
-                            <span class="badge badge-warning">Menunggu</span>
-                        @else
-                            <span class="badge badge-success">Disetujui</span>
-                        @endif
-                    </td>
+                    
                     <td>
                         <div class="action-buttons">
                             @if($buku->status === 'pending' && auth()->user()->role === 'admin')

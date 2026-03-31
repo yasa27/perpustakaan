@@ -115,16 +115,46 @@
             padding: 28px;
             width: 79vw;
         }
-        .top-bar {
-            background: white;
-            padding: 20px 24px;
-            border-radius: 12px;
-            margin-bottom: 28px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border: 1px solid #e2e8f0;
+
+        @media print {
+            .sidebar,
+            .top-bar,
+            .user-menu,
+            .sidebar-nav a,
+            .sidebar-nav button,
+            .btn,
+            .alert,
+            .pagination {
+                display: none !important;
+            }
+
+            .main-content {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+
+            body {
+                background: white !important;
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+
+            .table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+
+            .table th,
+            .table td {
+                border: 1px solid #e5e7eb !important;
+                padding: 8px !important;
+                font-size: 12px !important;
+            }
+
+            .table th {
+                background: #f1f5f9 !important;
+            }
         }
         .top-bar h1 {
             font-size: 26px;
@@ -363,27 +393,34 @@
                 <h2>⚙️ {{ $isPetugas ? 'Panel Petugas' : 'Admin Panel' }}</h2>
                 <p>Perpustakaan Digital</p>
             </div>
+
+            @php
+                $pendingRequests = \App\Models\Pinjaman::whereIn('status', ['pending', 'pending_kembali'])->count();
+            @endphp
             
             <div class="sidebar-nav">
                 <a href="/admin/dashboard" class="@if(request()->is('admin/dashboard')) active @endif">
                     📊 Dasbor
                 </a>
                 <a href="/admin/pinjaman" class="@if(request()->is('admin/pinjaman*')) active @endif">
-                    📖 Kelola Peminjaman
+                    📖  Peminjaman dan Pengembalian
+                    @if($pendingRequests > 0)
+                        <span class="badge badge-warning" style="margin-left: 10px;">{{ $pendingRequests }}</span>
+                    @endif
                 </a>
                 <a href="/admin/review" class="@if(request()->is('admin/review*')) active @endif">
-                    📝 Kelola Ulasan
+                    📝  Ulasan
                 </a>
                 
                 @if(in_array(auth()->user()->role, ['admin', 'petugas']))
                     <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.1); margin: 16px 0;">
                     <a href="/admin/buku" class="@if(request()->is('admin/buku*')) active @endif">
-                        📚 Kelola Buku
+                        📚  Buku
                     </a>
                     <a href="/admin/kategori" class="@if(request()->is('admin/kategori*')) active @endif">
-                        🏷️ Kelola Kategori
+                        🏷️  Kategori
                     </a>
-                    <a href="{{ route('report.index') }}" class="@if(request()->is('admin/laporan')) active @endif">
+                    <a href="{{ route('reports.index') }}" class="@if(request()->is('admin/laporan')) active @endif">
                         📊 Laporan
                     </a>
                 @endif

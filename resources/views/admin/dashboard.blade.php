@@ -76,7 +76,7 @@
         <a href="/admin/pinjaman" style="background: #64748b; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.25s; flex: 1; text-align: center; min-width: 140px;">📖 Peminjaman</a>
         <a href="/admin/review" style="background: #64748b; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.25s; flex: 1; text-align: center; min-width: 140px;">📝 Ulasan</a>
         @if(auth()->user()->role === 'admin')
-            <a href="{{ route('report.index') }}" style="background: #64748b; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.25s; flex: 1; text-align: center; min-width: 140px;">📊 Laporan</a>
+            <a href="{{ route('reports.index') }}" style="background: #64748b; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.25s; flex: 1; text-align: center; min-width: 140px;">📊 Laporan</a>
         @endif
     </div>
 </div>

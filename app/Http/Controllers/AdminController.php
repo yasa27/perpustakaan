@@ -173,10 +173,38 @@ class AdminController extends Controller
     }
 
     // ===== MANAGE PEMINJAMAN =====
-    public function pinjamanIndex()
+    public function pinjamanIndex(Request $request)
     {
-        $pinjamans = Pinjaman::with(['user', 'buku'])->paginate(15);
-        return view('admin.pinjaman.index', compact('pinjamans'));
+        $status = $request->query('status', 'all');
+
+        $query = Pinjaman::with(['user', 'buku'])->orderByDesc('created_at');
+
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        $pinjamans = $query->paginate(15)->appends(['status' => $status]);
+
+        $counts = [
+            'all'            => Pinjaman::count(),
+            'pending'        => Pinjaman::where('status', 'pending')->count(),
+            'dipinjam'       => Pinjaman::where('status', 'dipinjam')->count(),
+            'pending_kembali'=> Pinjaman::where('status', 'pending_kembali')->count(),
+            'dikembalikan'   => Pinjaman::where('status', 'dikembalikan')->count(),
+            'ditolak'        => Pinjaman::where('status', 'ditolak')->count(),
+        ];
+
+        return view('admin.pinjaman.index', compact('pinjamans', 'status', 'counts'));
+    }
+
+    public function pinjamanPending()
+    {
+        $pendingRequests = Pinjaman::with(['user', 'buku'])
+            ->whereIn('status', ['pending', 'pending_kembali'])
+            ->orderByDesc('created_at')
+            ->paginate(15);
+
+        return view('admin.pinjaman.pending', compact('pendingRequests'));
     }
 
     public function pinjamanDetail($id)

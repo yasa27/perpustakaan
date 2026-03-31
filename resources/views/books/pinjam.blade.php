@@ -30,6 +30,13 @@
             font-weight: bold;
             text-align: center;
             margin-bottom: 24px;
+            overflow: hidden;
+            position: relative;
+        }
+        .book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
         .info-group {
             margin-bottom: 20px;
@@ -262,10 +269,14 @@
         <!-- Book Cover & Quick Info -->
         <div>
             <div class="book-cover">
-                <div class="text-center">
-                    <div class="text-6xl mb-4">📖</div>
-                    <div style="font-size: 18px; line-height: 1.4;">{{ $buku->judul }}</div>
-                </div>
+                @if($buku->cover_image)
+                    <img src="/{{ $buku->cover_image }}" alt="{{ $buku->judul }}" />
+                @else
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">📖</div>
+                        <div style="font-size: 18px; line-height: 1.4;">{{ $buku->judul }}</div>
+                    </div>
+                @endif
             </div>
             <div class="book-detail" style="margin-top: 16px;">
                 <div class="info-group">

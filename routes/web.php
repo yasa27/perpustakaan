@@ -23,6 +23,7 @@ Route::middleware(['auth', 'is_user'])->group(function () {
     Route::post('/pinjam/{buku_id}', [BookController::class, 'pinjam'])->name('pinjam');
     Route::post('/kembalikan/{pinjaman_id}', [BookController::class, 'kembalikan'])->name('kembalikan');
     Route::get('/my-pinjaman', [BookController::class, 'myPinjaman'])->name('my.pinjaman');
+    Route::get('/pinjaman/{pinjaman_id}/cetak', [BookController::class, 'cetakBukti'])->name('pinjaman.cetak');
     Route::post('/review', [BookController::class, 'submitReview'])->name('submit.review');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -35,6 +36,7 @@ Route::middleware(['auth', 'is_staff'])->prefix('admin')->group(function () {
     
     // Manage Peminjaman (accessible to both admin & petugas)
     Route::get('/pinjaman', [AdminController::class, 'pinjamanIndex'])->name('admin.pinjaman.index');
+    Route::get('/pinjaman/pending', [AdminController::class, 'pinjamanPending'])->name('admin.pinjaman.pending');
     Route::get('/pinjaman/{id}', [AdminController::class, 'pinjamanDetail'])->name('admin.pinjaman.detail');
     Route::post('/pinjaman/{id}/approve', [AdminController::class, 'pinjamanApprove'])->name('admin.pinjaman.approve');
     Route::post('/pinjaman/{id}/reject', [AdminController::class, 'pinjamanReject'])->name('admin.pinjaman.reject');
@@ -61,7 +63,7 @@ Route::middleware(['auth', 'is_staff'])->prefix('admin')->group(function () {
     Route::delete('/kategori/{id}', [AdminController::class, 'kategoriDestroy'])->name('admin.kategori.destroy');
 
     // Laporan (accessible to both admin & petugas)
-    Route::get('/laporan', [ReportController::class, 'index'])->name('report.index');
+    Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
 });
 
 // Admin-only routes (manage users, petugas, admin account)

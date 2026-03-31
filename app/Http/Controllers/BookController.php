@@ -142,6 +142,16 @@ class BookController extends Controller
         return view('user.pinjaman', compact('loans'));
     }
 
+    public function cetakBukti($pinjaman_id)
+    {
+        $pinjaman = Pinjaman::with('buku', 'user')
+            ->where('id', $pinjaman_id)
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
+
+        return view('user.cetak_bukti', compact('pinjaman'));
+    }
+
     public function submitReview(Request $request)
     {
         $validated = $request->validate([

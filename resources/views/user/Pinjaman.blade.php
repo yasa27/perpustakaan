@@ -417,11 +417,13 @@
                         <!-- Actions -->
                         @if ($loan->status === 'pending')
                             <div class="loan-actions">
-                                <p style="color: #6b7280; margin: 0;">⏳ Permintaan peminjaman sedang menunggu persetujuan petugas.</p>
+                                <p style="color: #6b7280; margin: 0; flex: 1;">⏳ Permintaan peminjaman sedang menunggu persetujuan petugas.</p>
+                                <a href="{{ route('pinjaman.cetak', $loan->id) }}" target="_blank" class="btn btn-primary" style="flex: 0; white-space: nowrap;">🖨️ Cetak Bukti</a>
                             </div>
                         @elseif ($loan->status === 'pending_kembali')
                             <div class="loan-actions">
-                                <p style="color: #6b7280; margin: 0;">⏳ Permintaan pengembalian sedang menunggu konfirmasi petugas.</p>
+                                <p style="color: #6b7280; margin: 0; flex: 1;">⏳ Permintaan pengembalian sedang menunggu konfirmasi petugas.</p>
+                                <a href="{{ route('pinjaman.cetak', $loan->id) }}" target="_blank" class="btn btn-primary" style="flex: 0; white-space: nowrap;">🖨️ Cetak Bukti</a>
                             </div>
                         @elseif ($loan->status === 'ditolak')
                             <div class="loan-actions">
@@ -432,6 +434,7 @@
                                 <button class="btn btn-primary" onclick="openReturnModal({{ $loan->id }}, '{{ $loan->buku->judul }}')">
                                     ✓ Kembalikan Buku
                                 </button>
+                                <a href="{{ route('pinjaman.cetak', $loan->id) }}" target="_blank" class="btn btn-primary">🖨️ Cetak Bukti</a>
                             </div>
                         @else
                             @php
@@ -451,13 +454,19 @@
                                             <p style="color: #78350f; margin: 0; font-size: 14px; font-style: italic;">\"{{ $userReview->review_text }}\"</p>
                                         @endif
                                     </div>
-                                    <button class="btn btn-primary" onclick="openReviewModal({{ $loan->buku->id }}, '{{ $loan->buku->judul }}', {{ $loan->id }})" title="Anda bisa memberikan ulasan baru untuk peminjaman ini">
-                                        ✏️ Edit Ulasan
-                                    </button>
+                                    <div style="display: flex; gap: 12px;">
+                                        <button class="btn btn-primary" onclick="openReviewModal({{ $loan->buku->id }}, '{{ $loan->buku->judul }}', {{ $loan->id }})" title="Anda bisa memberikan ulasan baru untuk peminjaman ini">
+                                            ✏️ Edit Ulasan
+                                        </button>
+                                        <a href="{{ route('pinjaman.cetak', $loan->id) }}" target="_blank" class="btn btn-primary">🖨️ Cetak Bukti</a>
+                                    </div>
                                 @else
-                                    <button class="btn btn-primary" onclick="openReviewModal({{ $loan->buku->id }}, '{{ $loan->buku->judul }}', {{ $loan->id }})">
-                                        ⭐ Berikan Ulasan
-                                    </button>
+                                    <div style="display: flex; gap: 12px;">
+                                        <button class="btn btn-primary" onclick="openReviewModal({{ $loan->buku->id }}, '{{ $loan->buku->judul }}', {{ $loan->id }})">
+                                            ⭐ Berikan Ulasan
+                                        </button>
+                                        <a href="{{ route('pinjaman.cetak', $loan->id) }}" target="_blank" class="btn btn-primary">🖨️ Cetak Bukti</a>
+                                    </div>
                                 @endif
                             </div>
                         @endif
