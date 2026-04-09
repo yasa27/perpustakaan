@@ -22,6 +22,14 @@ class LoginController extends Controller
         ]);
 
         if (Auth::attempt($credentials)) {
+            $user = Auth::user();
+            if ($user->status !== 'approved') {
+                Auth::logout();
+                return back()->withErrors([
+                    'email' => 'Akun Anda belum disetujui oleh admin.',
+                ]);
+            }
+
             $request->session()->regenerate();
 
             // Redirect: admin & petugas => admin area; user => user dashboard
@@ -47,6 +55,7 @@ class LoginController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
+            'alamat' => 'required|string|max:500',
             'password' => 'required|string|min:6|confirmed',
         ], [
             'name.required' => 'Nama harus diisi',
@@ -55,6 +64,9 @@ class LoginController extends Controller
             'email.required' => 'Email harus diisi',
             'email.email' => 'Format email tidak valid',
             'email.unique' => 'Email sudah terdaftar',
+            'alamat.required' => 'Alamat harus diisi',
+            'alamat.string' => 'Alamat harus berupa teks',
+            'alamat.max' => 'Alamat tidak boleh lebih dari 500 karakter',
             'password.required' => 'Password harus diisi',
             'password.min' => 'Password minimal 6 karakter',
             'password.confirmed' => 'Konfirmasi password tidak sesuai',
@@ -63,14 +75,14 @@ class LoginController extends Controller
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'alamat' => $validated['alamat'],
             'password' => Hash::make($validated['password']),
-            'role' => 'user', // Set role sebagai user biasa
+            'role' => 'user',
+            'status' => 'pending', // Akun baru menunggu persetujuan
         ]);
 
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return redirect('/dashboard')->with('success', 'Registrasi berhasil! Selamat datang di dashboard.');
+        // Jangan login otomatis, redirect ke halaman sukses registrasi
+        return redirect('/register-success')->with('success', 'Registrasi berhasil! Akun Anda sedang menunggu persetujuan admin.');
     }
 
     public function logout(Request $request)

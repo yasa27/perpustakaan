@@ -14,6 +14,9 @@ Route::post('/login', [LoginController::class, 'login']);
 
 Route::get('/register', [LoginController::class, 'showRegister'])->name('register');
 Route::post('/register', [LoginController::class, 'register']);
+Route::get('/register-success', function () {
+    return view('auth.register_success');
+})->name('register.success');
 
 Route::post('/logout', [LoginController::class, 'logout']);
 
@@ -45,6 +48,12 @@ Route::middleware(['auth', 'is_staff'])->prefix('admin')->group(function () {
     // Manage Ulasan (accessible to both)
     Route::get('/review', [AdminController::class, 'reviewIndex'])->name('admin.review.index');
 
+    // Manage User (accessible to both admin & petugas)
+    Route::get('/user', [AdminController::class, 'userIndex'])->name('admin.user.index');
+    Route::get('/user/{id}', [AdminController::class, 'userDetail'])->name('admin.user.detail');
+    Route::post('/user/{id}/approve', [AdminController::class, 'userApprove'])->name('admin.user.approve');
+    Route::post('/user/{id}/reject', [AdminController::class, 'userReject'])->name('admin.user.reject');
+
     // Manage Buku (accessible to both admin & petugas)
     Route::get('/buku', [AdminController::class, 'bukuIndex'])->name('admin.buku.index');
     Route::get('/buku/create', [AdminController::class, 'bukuCreate'])->name('admin.buku.create');
@@ -68,9 +77,7 @@ Route::middleware(['auth', 'is_staff'])->prefix('admin')->group(function () {
 
 // Admin-only routes (manage users, petugas, admin account)
 Route::middleware(['auth', 'is_admin'])->prefix('admin')->group(function () {
-    // Manage User (delete + detail)
-    Route::get('/user', [AdminController::class, 'userIndex'])->name('admin.user.index');
-    Route::get('/user/{id}', [AdminController::class, 'userDetail'])->name('admin.user.detail');
+    // Manage User (delete only)
     Route::delete('/user/{id}', [AdminController::class, 'userDestroy'])->name('admin.user.destroy');
 
     // Manage Admin

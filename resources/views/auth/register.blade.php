@@ -48,6 +48,15 @@
         </div>
 
         <div>
+            <textarea name="alamat" placeholder="Alamat Lengkap"
+                class="w-full px-4 py-2 border rounded @error('alamat') border-red-500 @enderror"
+                rows="3" required>{{ old('alamat') }}</textarea>
+            @error('alamat')
+                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
             <input type="password" name="password" placeholder="Password"
                 class="w-full px-4 py-2 border rounded @error('password') border-red-500 @enderror"
                 required>

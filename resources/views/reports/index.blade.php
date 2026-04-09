@@ -36,7 +36,23 @@
         font-size: 13px;
         font-weight: 600;
     }
+    .signature-block {
+        margin-top: 100px;
+        width: 320px;
+    }
 
+    .signature-title {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 100px;
+        color: #374151;
+    }
+
+    .signature-line {
+        border-bottom: 1px solid #374151;
+        height: 1px;
+        width: 100%;
+    }
     /* ===== PRINT STYLES ===== */
     @media print {
         /* Hide everything by default */
@@ -110,6 +126,10 @@
                 @endforeach
             </tbody>
         </table>
+        <div class="signature-block">
+            <div class="signature-title">Tanda Tangan Administrasi</div>
+            <div class="signature-line"></div>
+        </div>
     </div>
 </div>
 
@@ -142,6 +162,10 @@
                 @endforeach
             </tbody>
         </table>
+        <div class="signature-block">
+            <div class="signature-title">Tanda Tangan Administrasi</div>
+            <div class="signature-line"></div>
+        </div>
     </div>
 </div>
 
@@ -183,6 +207,10 @@
                 @endforeach
             </tbody>
         </table>
+        <div class="signature-block">
+            <div class="signature-title">Tanda Tangan Administrasi</div>
+            <div class="signature-line"></div>
+        </div>
     </div>
 </div>
 
@@ -229,6 +257,10 @@
                 @endforelse
             </tbody>
         </table>
+        <div class="signature-block">
+            <div class="signature-title">Tanda Tangan Administrasi</div>
+            <div class="signature-line"></div>
+        </div>
     </div>
 </div>
 

@@ -54,6 +54,11 @@
                 <input class="input" type="email" name="email" value="{{ old('email', $user->email) }}" required />
             </div>
 
+            <div style="margin-bottom:12px;">
+                <label class="label">Alamat</label>
+                <textarea class="input" name="alamat" rows="3" required>{{ old('alamat', $user->alamat) }}</textarea>
+            </div>
+
             <div style="margin-bottom:6px;">
                 <label class="label">Ubah Password (opsional)</label>
                 <input class="input" type="password" name="password" placeholder="Kosongkan jika tidak ingin mengubah" />

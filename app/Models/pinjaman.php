@@ -18,6 +18,7 @@ class Pinjaman extends Model
         'tanggal_kembali_target',
         'tanggal_kembali_aktual',
         'status',
+        'approved_by',
     ];
 
     protected function casts(): array
@@ -37,6 +38,11 @@ class Pinjaman extends Model
     public function buku()
     {
         return $this->belongsTo(Buku::class, 'buku_id');
+    }
+
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
     }
 
     public function review()

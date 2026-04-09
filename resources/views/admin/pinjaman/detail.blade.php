@@ -10,6 +10,7 @@
         <div style="color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; font-weight: 600;">👤 User</div>
         <div style="font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">{{ $pinjaman->user->name }}</div>
         <div style="font-size: 13px; color: #64748b;"><code style="background: #f1f5f9; padding: 2px 4px; border-radius: 3px;">{{ $pinjaman->user->email }}</code></div>
+        <div style="font-size: 13px; color: #64748b; margin-top: 4px;">📍 {{ $pinjaman->user->alamat }}</div>
     </div>
 
     <div class="card" style="border-left: 4px solid #10b981;">

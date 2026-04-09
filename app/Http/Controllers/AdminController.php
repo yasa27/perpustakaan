@@ -222,7 +222,10 @@ class AdminController extends Controller
                 return back()->with('error', 'Buku tidak tersedia untuk dipinjam saat ini');
             }
 
-            $pinjaman->update(['status' => 'dipinjam']);
+            $pinjaman->update([
+                'status' => 'dipinjam',
+                'approved_by' => auth()->id(),
+            ]);
             $pinjaman->buku->decrement('jumlah_tersedia');
 
             return back()->with('success', 'Permintaan peminjaman disetujui. Buku telah dipinjam.');
@@ -232,6 +235,7 @@ class AdminController extends Controller
             $pinjaman->update([
                 'status' => 'dikembalikan',
                 'tanggal_kembali_aktual' => now(),
+                'approved_by' => auth()->id(),
             ]);
 
             $pinjaman->buku->increment('jumlah_tersedia');
@@ -274,6 +278,41 @@ class AdminController extends Controller
         return back()->with('success', 'Peminjaman berhasil ditandai sudah dikembalikan');
     }
 
+    // ===== MANAGE USER =====
+    public function userIndex(Request $request)
+    {
+        $status = $request->query('status', 'approved');
+        
+        $users = User::where('role', 'user')
+            ->when($status, function($query) use ($status) {
+                return $query->where('status', $status);
+            })
+            ->paginate(10);
+
+        $pendingUsers = User::where('role', 'user')
+            ->where('status', 'pending')
+            ->orderByDesc('created_at')
+            ->get();
+        
+        return view('admin.user.index', compact('users', 'status', 'pendingUsers'));
+    }
+
+    public function userApprove($id)
+    {
+        $user = User::findOrFail($id);
+        $user->update(['status' => 'approved']);
+        
+        return back()->with('success', 'Akun user telah disetujui.');
+    }
+
+    public function userReject($id)
+    {
+        $user = User::findOrFail($id);
+        $user->update(['status' => 'rejected']);
+        
+        return back()->with('success', 'Akun user telah ditolak.');
+    }
+
     // ===== MANAGE ULASAN =====
     public function reviewIndex(Request $request)
     {
@@ -290,13 +329,6 @@ class AdminController extends Controller
             ->paginate(15);
 
         return view('admin.review.index', compact('reviews', 'search'));
-    }
-
-    // ===== MANAGE USERS =====
-    public function userIndex()
-    {
-        $users = User::where('role', 'user')->paginate(15);
-        return view('admin.user.index', compact('users'));
     }
 
     public function userDetail($id)
@@ -330,6 +362,7 @@ class AdminController extends Controller
 
         $validated['password'] = bcrypt($validated['password']);
         $validated['role'] = 'petugas';
+        $validated['status'] = 'approved'; // Petugas langsung approved
 
         User::create($validated);
 
@@ -410,6 +443,7 @@ class AdminController extends Controller
 
         $validated['password'] = bcrypt($validated['password']);
         $validated['role'] = 'admin';
+        $validated['status'] = 'approved'; // Admin langsung approved
 
         User::create($validated);
 

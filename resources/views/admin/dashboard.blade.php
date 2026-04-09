@@ -25,6 +25,12 @@
         <div style="font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase; margin-bottom: 8px;">Total User</div>
         <div style="font-size: 36px; font-weight: 700; color: #10b981;">{{ $totalUser }}</div>
     </div>
+
+    <div style="flex: 1; min-width: 150px; background: white; border-radius: 12px; padding: 24px; border: 1px solid #e2e8f0; text-align: center;">
+        <div style="font-size: 40px; margin-bottom: 12px;">⏳</div>
+        <div style="font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase; margin-bottom: 8px;">User Pending</div>
+        <div style="font-size: 36px; font-weight: 700; color: #f97316;">{{ \App\Models\User::where('role', 'user')->where('status', 'pending')->count() }}</div>
+    </div>
     
     <div style="flex: 1; min-width: 150px; background: white; border-radius: 12px; padding: 24px; border: 1px solid #e2e8f0; text-align: center;">
         <div style="font-size: 40px; margin-bottom: 12px;">📖</div>
@@ -75,6 +81,7 @@
         @endif
         <a href="/admin/pinjaman" style="background: #64748b; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.25s; flex: 1; text-align: center; min-width: 140px;">📖 Peminjaman</a>
         <a href="/admin/review" style="background: #64748b; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.25s; flex: 1; text-align: center; min-width: 140px;">📝 Ulasan</a>
+        <a href="{{ route('admin.user.index') }}" style="background: #64748b; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.25s; flex: 1; text-align: center; min-width: 140px;">👥 Kelola User</a>
         @if(auth()->user()->role === 'admin')
             <a href="{{ route('reports.index') }}" style="background: #64748b; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.25s; flex: 1; text-align: center; min-width: 140px;">📊 Laporan</a>
         @endif

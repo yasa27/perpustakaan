@@ -38,6 +38,12 @@
 
         .note { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: #92400e; margin-bottom: 24px; }
 
+        .signature-section { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin: 24px 0 8px; }
+        .signature-box { text-align: center; }
+        .signature-label { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+        .signature-name { font-size: 13px; font-weight: 700; color: #1f2937; text-transform: uppercase; letter-spacing: 0.5px; }
+        .signature-line { border-bottom: 1px solid #374151; margin: 60px 16px 8px; }
+
         .footer { text-align: center; font-size: 12px; color: #9ca3af; padding: 16px 32px 24px; }
 
         .print-actions { display: flex; gap: 12px; justify-content: center; padding: 0 32px 28px; }
@@ -117,15 +123,30 @@
 
         <hr class="divider">
 
-        <div class="note">
-            ⚠️ Simpan bukti ini sebagai tanda peminjaman Anda. Harap kembalikan buku sebelum tanggal yang ditentukan untuk menghindari denda keterlambatan.
+        <div class="section-title">Tanda Tangan</div>
+        <div class="signature-section">
+            <div class="signature-box">
+                <div class="signature-label">Peminjam</div>
+                <div class="signature-line"></div>
+                <div class="signature-name">{{ $pinjaman->user->name }}</div>
+            </div>
+            <div class="signature-box">
+                <div class="signature-label">Petugas yang Menyetujui</div>
+                <div class="signature-line"></div>
+                <div class="signature-name">
+                    @if($pinjaman->approvedBy)
+                        {{ $pinjaman->approvedBy->name }}
+                    @else
+                        ___________________
+                    @endif
+                </div>
+            </div>
         </div>
 
     </div>
 
     <div class="footer">
-        Dokumen ini dicetak secara otomatis oleh sistem Perpustakaan Digital.<br>
-        Tidak memerlukan tanda tangan untuk validasi.
+        Dokumen ini dicetak secara otomatis oleh sistem Perpustakaan Digital.
     </div>
 
     <div class="print-actions">
